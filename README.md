@@ -37,8 +37,15 @@ pooled, −0.18 to −0.30 within target. A score worth 0.73 AUC for *does it bi
 is close to useless for ranking the binders it finds. This is the distinction
 the technical report draws, and it holds on the released data.
 
-**Claude's own ranking beat the scores it was built from.** Designs ranked 1–10
-bound at 36.4% against 22.0% for ranks 11–30.
+**Claude's own ranking carries signal but adds nothing over the raw score.**
+Designs ranked 1–10 bound at 36.4% against 22.0% for ranks 11–30, but as a
+discriminator the ranking scores 0.675 within target — slightly below all three
+predictors the campaign ranked with (0.687, 0.710, 0.712).
+
+**What the score is actually worth: about 1.6× enrichment.** Rank by ipSAE
+within target and order only the top 10% and precision reaches 44.7% against a
+26.8% baseline, while finding 17% of the binders. Order half and you keep 68%
+of the binders at 36.7% precision. Useful for triage, not a filter.
 
 **Expression is real but not the explanation.** The 61 designs that never
 expressed bound at 8.2%. Removing them moves the overall rate from 26.8% to
@@ -56,6 +63,7 @@ by at most 0.01.
 | `fig2_properties_vs_binding.png` | Design properties, pooled vs within-target AUC |
 | `fig3_confidence_auc.png` | Within-target AUC for 20 confidence scores across 10 structure predictors |
 | `fig4_logistic_effects.png` | Logistic effect sizes with target as a fixed effect |
+| `fig5_triage_tradeoff.png` | Precision and recall if you order only the top-scoring slice |
 
 ## Method, in one paragraph
 
@@ -86,6 +94,7 @@ tier is 74.5 GB; neither is needed for this analysis.
 
 | | |
 |---|---|
+| **`FINDINGS.md`** | **The write-up — the findings with the methods explained. Start here.** |
 | `00_get_data_and_schema.py` | Downloads the tables and prints dtypes, null counts, value counts and per-target hit rates |
 | `binder_analysis.ipynb` | The analysis |
 | `COLUMNS.md` | What each column is, how binding was measured, and the confounds that shape the analysis |
