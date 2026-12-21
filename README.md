@@ -1,0 +1,110 @@
+# What separates Claude's protein binders that bound from the ones that didn't?
+
+A reanalysis of [`Anthropic/claude-protein-binder-design`](https://huggingface.co/datasets/Anthropic/claude-protein-binder-design):
+1,440 de novo miniprotein binders designed by Claude against 16 protein
+targets, each expressed and measured by two independent contract labs.
+
+Of the 1,320 designs with a reliable wet-lab measurement, **354 bound their
+target (26.8%)**. This repository asks what distinguishes them.
+
+## Questions
+
+1. How does the hit rate vary by target?
+2. Does any property of a design — length, amino-acid composition, or the
+   confidence of the structure predictors — predict whether it bound?
+
+## Findings
+
+**Target identity dominates.** Hit rate runs from 0% on MBP (0/90) to 80% on
+TREM2 (72/90), a spread far beyond sampling noise (χ² = 348, 14 df, p ≈ 1e-65).
+Picking the target matters more than anything about the design.
+
+**Design properties carry almost nothing.** Within target, every sequence
+property lands between 0.47 and 0.56 AUC. The best of them, binder length, is
+0.559 — and once target and a confidence score are in the model, its
+coefficient is 0.007 (p = 0.94). Pooling across targets actively misleads:
+`frac_charged` reads 0.552 pooled but 0.508 within target.
+
+**Predicted confidence does separate binders.** All ten ipSAE columns sit
+between 0.685 and 0.734 within target, led by `ipsae_min_rf3` at 0.734. It is
+the only variable that survives the logistic model: 1.79 log-odds per standard
+deviation, odds ratio 6.0, p < 0.001. Self-consistency DockQ is weaker and more
+scattered (0.534–0.648).
+
+**But those scores say whether, not how well.** Among the 354 binders, the same
+scores barely track affinity — Spearman against log KD runs −0.05 to −0.24
+pooled, −0.18 to −0.30 within target. A score worth 0.73 AUC for *does it bind*
+is close to useless for ranking the binders it finds. This is the distinction
+the technical report draws, and it holds on the released data.
+
+**Claude's own ranking beat the scores it was built from.** Designs ranked 1–10
+bound at 36.4% against 22.0% for ranks 11–30.
+
+**Expression is real but not the explanation.** The 61 designs that never
+expressed bound at 8.2%. Removing them moves the overall rate from 26.8% to
+27.7% and shifts every property AUC by under 0.02.
+
+**Duplicate backbones turned out not to matter.** Clustering at 90% identity
+leaves 1,292 clusters from 1,320 rows; one-design-per-cluster changes every AUC
+by at most 0.01.
+
+## Figures
+
+| | |
+|---|---|
+| `fig1_hit_rate_by_target.png` | Hit rate per target with 95% Wilson intervals |
+| `fig2_properties_vs_binding.png` | Design properties, pooled vs within-target AUC |
+| `fig3_confidence_auc.png` | Within-target AUC for 20 confidence scores across 10 structure predictors |
+| `fig4_logistic_effects.png` | Logistic effect sizes with target as a fixed effect |
+
+## Method, in one paragraph
+
+Hit rate varies from 0% to 80% depending only on which target a design was
+aimed at, so target identity is overwhelmingly the strongest signal in the
+data. Any other variable will inherit that signal unless target is held fixed.
+Every property here is therefore tested **within target**, using a stratified
+AUC (the Mann-Whitney statistic computed per target, then pooled weighted by
+the binder/non-binder pairs each target contributes) and a logistic model with
+target as a fixed effect. The pooled, target-ignoring numbers are reported
+alongside, so the difference between the naive and the correct analysis is
+visible rather than asserted.
+
+## Running it
+
+```bash
+pip install -r requirements.txt
+python 00_get_data_and_schema.py    # downloads a 33 MB archive, prints the schema
+jupyter nbconvert --execute --to notebook --inplace binder_analysis.ipynb
+```
+
+`00_get_data_and_schema.py` pulls only
+`protein_binder_design_data_release_docs_tables.zip` (33 MB), which holds all
+20 Parquet tables. The full data release is 5.65 GB and the structure and PAE
+tier is 74.5 GB; neither is needed for this analysis.
+
+## Files
+
+| | |
+|---|---|
+| `00_get_data_and_schema.py` | Downloads the tables and prints dtypes, null counts, value counts and per-target hit rates |
+| `binder_analysis.ipynb` | The analysis |
+| `COLUMNS.md` | What each column is, how binding was measured, and the confounds that shape the analysis |
+| `requirements.txt` | Pinned-enough dependencies |
+
+## What this analysis cannot tell you
+
+Read the *Limitations* section of the notebook before quoting any number. The
+short version: binding only, no function and no solved structures; rows are
+sequences rather than independent backbones, so effective sample size is below
+the row count; campaign, model and compute budget are confounded with each
+other; and the label itself involved human adjudication on roughly one design
+in nine.
+
+## Credit
+
+Data and wet-lab results: Anthropic, *Autonomous de novo protein binder design
+with Claude*. Dataset CC BY 4.0, scripts MIT. Assays performed by Adaptyv Bio
+and Twist Bioscience.
+
+This repository contains analysis code only. It redistributes none of the
+dataset.
