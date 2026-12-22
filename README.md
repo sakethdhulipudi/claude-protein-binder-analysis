@@ -7,6 +7,23 @@ targets, each expressed and measured by two independent contract labs.
 Of the 1,320 designs with a reliable wet-lab measurement, **354 bound their
 target (26.8%)**. This repository asks what distinguishes them.
 
+## TL;DR
+
+- **Which target you aim at matters most.** Hit rate runs from 0% (MBP) to 80%
+  (TREM2). Every property below is therefore tested *within* target.
+- **Only the structure predictors' confidence scores (ipSAE) separate binders**
+  (within-target AUC ≈ 0.73). Sequence properties like length and composition
+  carry almost nothing (AUC 0.47–0.56).
+- **Those scores say whether a design binds, not how tightly.** Ordering the
+  top 10% by ipSAE lifts precision from 26.8% to 44.7% (about 1.6×): useful for
+  triage, not as a filter.
+- **Retrospective, binding-only, predicted contacts.** See the limitations
+  section before quoting any number.
+
+![Hit rate by target](figures/fig1_hit_rate_by_target.png)
+
+Full write-up with the methods explained: [`FINDINGS.md`](FINDINGS.md).
+
 ## Questions
 
 1. How does the hit rate vary by target?
