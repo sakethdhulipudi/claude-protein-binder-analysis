@@ -51,6 +51,14 @@ of the binders at 36.7% precision. Useful for triage, not a filter.
 expressed bound at 8.2%. Removing them moves the overall rate from 26.8% to
 27.7% and shifts every property AUC by under 0.02.
 
+**Binders converge on the same patch of each target.** In 7 of 12 testable
+targets, designs that bound agree with each other about which target residues
+they contact, significantly more than designs that failed (permutation test,
+BH-corrected; largest effects PD-L1 +0.14, TrkA +0.12, RBX1 +0.11 Jaccard).
+This survives removing near-identical sequences. It is retrospective and rests
+on predicted contacts, not solved structures. Interface *size*, by contrast,
+predicts nothing within target — 0.405 pooled, 0.500 within target.
+
 **Duplicate backbones turned out not to matter.** Clustering at 90% identity
 leaves 1,292 clusters from 1,320 rows; one-design-per-cluster changes every AUC
 by at most 0.01.
@@ -64,6 +72,7 @@ by at most 0.01.
 | `fig3_confidence_auc.png` | Within-target AUC for 20 confidence scores across 10 structure predictors |
 | `fig4_logistic_effects.png` | Logistic effect sizes with target as a fixed effect |
 | `fig5_triage_tradeoff.png` | Precision and recall if you order only the top-scoring slice |
+| `fig6_epitope_agreement.png` | Epitope overlap among binders vs non-binders, per target |
 
 ## Method, in one paragraph
 

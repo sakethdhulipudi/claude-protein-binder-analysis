@@ -295,6 +295,82 @@ campaign ranked with (0.687, 0.710, 0.712). The ordering is a lossy version of
 the score behind it, not an improvement on it. I wrote the opposite in a first
 draft and the numbers corrected me.
 
+## 8b. Where on the target did they aim?
+
+Everything above asks what a design is *made of*. This asks where it **points**,
+which is closer to the biology and is the obvious gap in the rest of the
+analysis.
+
+`epitope_residues` lists the target residues with any heavy atom within 5 Å of
+the binder, read off the co-folded model. Two consequences follow from that
+definition and both matter. It is a **predicted** contact set, not a measured
+one — no structure here was solved. And it is numbered in each target's own
+construct, so residues are comparable within a target and meaningless across
+targets.
+
+### Interface size: the same trap again
+
+Bigger interface, better binding? Pooled, it looks like the opposite — binders
+have *smaller* epitopes, AUC 0.405, which reads as a solid effect.
+
+Within target the AUC is **0.500**. Exactly nothing.
+
+This is the third time in this document that pooling produced a confident
+answer to a question it was not measuring, and I include it because a negative
+result that you had to work for is worth as much as a positive one.
+
+### Do binders converge on the same patch?
+
+The more interesting question. If a target has a limited number of surfaces
+worth hitting, designs that bound should resemble **each other** in where they
+sit, while designs that failed scatter across the surface.
+
+I measured this with the **Jaccard index** between two epitope sets — the
+intersection over the union, so 0 means no shared residues and 1 means
+identical. For each target: the mean pairwise Jaccard among binders, the same
+among non-binders, and the difference.
+
+Testing it needs care. The pairwise values are not independent — each epitope
+appears in many pairs — so an ordinary test would badly overstate the evidence.
+Instead I shuffled the binder labels within each target 2,000 times and asked
+how often chance produces a gap this large, then corrected across the 12
+targets with Benjamini-Hochberg.
+
+![Epitope agreement](figures/fig6_epitope_agreement.png)
+
+**In 7 of 12 testable targets, binders agree with each other about where to
+aim, significantly more than non-binders do.** The largest effects are PD-L1
+(+0.14 Jaccard), TrkA (+0.12) and RBX1 (+0.11).
+
+This is the one clearly positive biological result in the whole analysis, and
+it is the first thing I found that is about the *target* rather than about a
+confidence score.
+
+The obvious objection is that near-identical designs would share an epitope
+trivially and manufacture this effect. Re-running on one design per 90%-identity
+cluster within each target leaves 1,289 of 1,318 designs and **the same 7
+targets significant**, with effects within 0.01. So it is not a duplicate
+artefact.
+
+### What this does and does not license you to say
+
+It is **retrospective.** The shared patch is visible once you know which
+designs worked. Nothing here shows that aiming at a consensus patch on a *new*
+target would help, because for a new target you do not yet have the binders
+that define the patch.
+
+It is **a pattern in predicted structures.** If the co-folding models are
+systematically wrong about where a binder sits, this measures agreement between
+model errors rather than agreement between real interfaces. Settling that needs
+solved structures, which this dataset does not have.
+
+There is also a **residue-level** version of the test — Fisher exact on each
+target residue, binder versus non-binder, BH-corrected within target — which
+turns up 70 hits out of 1,199 tests at q < 0.10. I would treat that table as
+hypothesis-generating rather than as a list of hot spots. Residues in a patch
+are touched together, so those tests are heavily correlated and the count of
+"significant residues" overstates how many independent findings there are.
+
 ## 9. One model, with target held fixed
 
 ![Logistic effects](figures/fig4_logistic_effects.png)
@@ -357,9 +433,11 @@ the fit still fails to converge.
 single aggregated ipSAE number reaches 0.73, the per-residue interface error it
 was condensed from may carry more. That is the most direct extension.
 
-**The epitope columns.** `epitope_residues` and `epitope_n_residues` record
-where on the target each design aims. That is far closer to the biology than
-amino-acid composition, and it is the obvious gap in what I tested.
+**Prospective epitope targeting.** Section 8b shows binders converge on shared
+patches, but only in hindsight. The real test would be to hold out a target,
+derive the consensus patch from the others or from the literature, and ask
+whether designs aimed there do better. This dataset cannot answer that, and it
+is the question I would most want to answer next.
 
 **Calibration, not just ranking.** AUC measures ordering. A lab wants to know
 whether "ipSAE 0.8" means a specific probability of binding, and whether that
