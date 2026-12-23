@@ -59,3 +59,50 @@ is 0.687 over 17,454 binder/non-binder pairs, consistent with the repository's
 reported range.
 
 Per-target numbers are in `per_target_auc.csv`.
+
+## What distinguishes the two groups: nothing we could find
+
+The obvious follow-up is whether something about a target predicts which regime
+it falls in. If it did, you would know before running a campaign whether the
+confidence score is worth trusting. We tested twelve candidates across the
+thirteen targets, by Spearman correlation against per-target AUC:
+
+| Candidate | rho | p | q (BH) |
+|---|---|---|---|
+| Spread of ipSAE within the target (SD) | +0.478 | 0.099 | 0.59 |
+| Spread of ipSAE (IQR) | +0.473 | 0.103 | 0.59 |
+| Fraction from single-target campaigns | +0.367 | 0.218 | 0.59 |
+| Fraction designed by the stronger model | −0.314 | 0.295 | 0.59 |
+| Hit rate | +0.300 | 0.320 | 0.59 |
+| Number of distinct backbone generators | −0.279 | 0.356 | 0.59 |
+| Mean optimization rounds | −0.275 | 0.363 | 0.59 |
+| Number of binders | +0.239 | 0.431 | 0.59 |
+| Oligomeric target | +0.223 | 0.465 | 0.59 |
+| Mean ipSAE level | −0.209 | 0.494 | 0.59 |
+| Mean epitope size | −0.082 | 0.789 | 0.86 |
+| Spread of binder length | +0.044 | 0.887 | 0.89 |
+
+**Nothing survives correction, and nothing comes close.** The best candidate is
+the score's own spread within the target — mechanically sensible, since a score
+with no dynamic range cannot rank anything — and it reaches only p = 0.099
+uncorrected, q = 0.59. Comparing the two groups directly gives the same verdict:
+median SD 0.170 where the score works against 0.113 where it does not, one-sided
+p = 0.090 over 7 against 6 targets. And BBF-14 breaks it outright, with one of the
+widest spreads in the dataset (SD 0.248) and the worst discrimination (0.406).
+
+A saturation story fails too. Cas9's scores are pinned at the floor — 86% below
+0.10, mean 0.050 — and it discriminates at chance, which looks like the
+mechanism. But latent GDF-8 has 42% of its designs below 0.10 and the best
+discrimination in the dataset, 0.963. Across targets the fraction of designs
+pinned at floor or ceiling correlates with AUC at rho = −0.13, p = 0.67.
+
+Thirteen targets is too few to resolve a modest effect, so this is weak evidence
+of no relationship rather than evidence of none. But the practical consequence
+holds regardless, and it is the point of this section: **there is no property of
+a target, a campaign or the score's own distribution, among those available
+before the wet-lab results, that tells you whether the confidence score will
+work on it.** Validating the score against the first batch of measurements is
+not the best option among several. It is the only one.
+
+Candidate statistics are in `target_explanators.csv`; per-target characteristics
+in `per_target_characteristics.csv`.

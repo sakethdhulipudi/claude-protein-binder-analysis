@@ -1,0 +1,13 @@
+variable,rho,p,q_bh
+ipsae_sd,0.478,0.0985,0.592
+ipsae_iqr,0.473,0.103,0.592
+frac_single_target,0.367,0.2175,0.592
+frac_mythos,-0.314,0.2953,0.592
+hit_rate,0.3,0.3195,0.592
+n_generators,-0.279,0.3555,0.592
+mean_opt_rounds,-0.275,0.363,0.592
+n_bound,0.239,0.431,0.592
+oligomeric,0.223,0.4646,0.592
+ipsae_mean,-0.209,0.4936,0.592
+mean_epitope_n,-0.082,0.789,0.861
+len_sd,0.044,0.8866,0.887
