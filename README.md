@@ -24,6 +24,16 @@ target (26.8%)**. This repository asks what distinguishes them.
 
 Full write-up with the methods explained: [`FINDINGS.md`](FINDINGS.md).
 
+Two follow-ups go deeper than the summary above:
+
+- [`TREM2.md`](TREM2.md) — where on TREM2 the 72 binders actually landed, and
+  why that matters for a target where an antibody program has already failed in
+  phase 2.
+- [`per_target_confidence.md`](per_target_confidence.md) — the ipSAE ≈ 0.73
+  headline is an average over two regimes. On 7 of 13 targets the score works;
+  on 6 it is indistinguishable from chance. Nothing available before the
+  wet-lab results predicts which you are in.
+
 ## Questions
 
 1. How does the hit rate vary by target?
@@ -90,6 +100,9 @@ by at most 0.01.
 | `fig4_logistic_effects.png` | Logistic effect sizes with target as a fixed effect |
 | `fig5_triage_tradeoff.png` | Precision and recall if you order only the top-scoring slice |
 | `fig6_epitope_agreement.png` | Epitope overlap among binders vs non-binders, per target |
+| `trem2_epitope_map.png` | Contact frequency along TREM2, binders vs non-binders |
+| `trem2_discrimination.png` | What separates TREM2 binders from non-binders |
+| `per_target_auc.png` | Per-target ipSAE AUC with bootstrap intervals |
 
 ## Method, in one paragraph
 
@@ -123,6 +136,8 @@ tier is 74.5 GB; neither is needed for this analysis.
 | **`FINDINGS.md`** | **The write-up — the findings with the methods explained. Start here.** |
 | `00_get_data_and_schema.py` | Downloads the tables and prints dtypes, null counts, value counts and per-target hit rates |
 | `binder_analysis.ipynb` | The analysis |
+| `TREM2.md` | Follow-up: epitope map of the 72 TREM2 binders, against the published structural biology |
+| `per_target_confidence.md` | Follow-up: the per-target breakdown of the confidence-score result, and what fails to explain it |
 | `COLUMNS.md` | What each column is, how binding was measured, and the confounds that shape the analysis |
 | `requirements.txt` | Pinned-enough dependencies |
 
